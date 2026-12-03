@@ -14,7 +14,8 @@ import { one, execute, transaction } from '../db/index.js';
 import { config } from '../core/config.js';
 import { log } from '../core/logger.js';
 import { unauthorized, AppError, badRequest } from '../core/errors.js';
-import { verifyPassword, hashPassword, needsRehash, DerivationImpossible, DUMMY_HASH } from '../core/crypto.js';
+import { verifyPassword, hashPassword, needsRehash, DerivationImpossible, DUMMY_HASH, decrypt, hashToken } from '../core/crypto.js';
+import { pasTotp } from '../core/totp.js';
 import { PROFILES } from '../core/ratelimit.js';
 import {
   SESSION_COOKIE, createSession, revokeSession, revokeAllUserSessions,
@@ -74,6 +75,7 @@ authRoutes.post('/login', async (ctx) => {
   const data = validate(ctx.body, {
     identifiant: { type: 'string', required: true, max: 60, lower: true },
     motDePasse: { type: 'string', required: true, max: 200, trim: false },
+    code: { type: 'string', max: 32 },
   });
 
   const ligne = await one(
@@ -109,16 +111,40 @@ authRoutes.post('/login', async (ctx) => {
   }
   if (!ligne.actif) throw unauthorized(refus());
 
-  const session = await transaction(async (tx) => {
+  const connexion = await transaction(async (tx) => {
+    const actuel = await tx.one('SELECT * FROM utilisateurs WHERE id = $1 FOR UPDATE', [ligne.id]);
+    if (!actuel?.actif || actuel.mot_de_passe_hash !== ligne.mot_de_passe_hash
+      || (actuel.verrouille_jusqu_a && new Date(actuel.verrouille_jusqu_a).getTime() > Date.now())) {
+      throw unauthorized(refus());
+    }
+    if (actuel.totp_secret) {
+      if (!data.code) return { codeNecessaire: true };
+      const secret = Buffer.from(decrypt(actuel.totp_secret) || '', 'base64');
+      const pas = pasTotp(secret, data.code, actuel.totp_dernier_pas);
+      const secours = /^[0-9a-f]{24}$/i.test(data.code) ? hashToken(data.code.toLowerCase()) : null;
+      if (pas !== null) {
+        await tx.execute('UPDATE utilisateurs SET totp_dernier_pas = $2 WHERE id = $1', [ligne.id, pas]);
+      } else if (secours && actuel.totp_secours.includes(secours)) {
+        await tx.execute('UPDATE utilisateurs SET totp_secours = array_remove(totp_secours, $2) WHERE id = $1', [ligne.id, secours]);
+      } else {
+        await compterEchec(ligne, tx);
+        return { codeInvalide: true };
+      }
+    }
     await tx.execute(
       'UPDATE utilisateurs SET tentatives_echouees = 0, verrouille_jusqu_a = NULL, derniere_connexion_at = now() WHERE id = $1',
       [ligne.id],
     );
-    if (needsRehash(ligne.mot_de_passe_hash)) {
+    if (needsRehash(actuel.mot_de_passe_hash)) {
       await tx.execute('UPDATE utilisateurs SET mot_de_passe_hash = $2 WHERE id = $1', [ligne.id, await hashPassword(data.motDePasse)]);
     }
-    return null;
-  }).then(() => createSession(ligne.id, { ip: ctx.ip, userAgent: ctx.userAgent }));
+    return { session: await createSession(ligne.id, { ip: ctx.ip, userAgent: ctx.userAgent, tx }), compte: actuel };
+  });
+  if (connexion.codeNecessaire) throw new AppError(422, t('acces.codeNecessaire'), { code: 'CODE_2FA_REQUIS' });
+  if (connexion.codeInvalide) {
+    throw new AppError(422, t('acces.codeInvalide'), { code: 'CODE_2FA_INVALIDE' });
+  }
+  const { session, compte } = connexion;
 
   ctx.setCookie(SESSION_COOKIE, session.token, { maxAge: Math.floor(config.security.sessionAbsoluteMs / 1000) });
   log.info('Connexion reussie', { identifiant: ligne.identifiant, ip: ctx.ip });
@@ -127,8 +153,8 @@ authRoutes.post('/login', async (ctx) => {
     id: ligne.id,
     identifiant: ligne.identifiant,
     nomComplet: ligne.nom_complet,
-    role: ligne.role,
-    doitChangerMotDePasse: ligne.doit_changer_mot_de_passe,
+    role: compte.role,
+    doitChangerMotDePasse: compte.doit_changer_mot_de_passe,
   }, session.csrfToken));
 }, { public: true, skipCsrf: true, rateLimit: PROFILES.login });
 
@@ -141,8 +167,8 @@ authRoutes.post('/login', async (ctx) => {
  * laissait passer cinquante par adresse. L'increment se fait desormais dans
  * l'UPDATE lui-meme, sous le verrou de ligne de PostgreSQL.
  */
-async function compterEchec(ligne) {
-  const r = await one(
+async function compterEchec(ligne, tx = null) {
+  const r = await (tx?.one ?? one)(
     `UPDATE utilisateurs
         SET tentatives_echouees = tentatives_echouees + 1,
             verrouille_jusqu_a = CASE WHEN tentatives_echouees + 1 >= $2

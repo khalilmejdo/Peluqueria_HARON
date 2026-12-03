@@ -22,7 +22,7 @@ import { appliquerCatalogue } from '../domain/catalogues.js';
 import { ICONES, iconeTarifa } from '../site/icones-tarifas.js';
 import { t } from '../core/langue.js';
 import { role as roleParCode, roles, CODES_ROLES, rolesAttribuables, estSuperAdmin } from '../core/roles.js';
-import { revokeAllUserSessions } from '../core/session.js';
+import { revokeAllUserSessions, exigerConnexionRecente } from '../core/session.js';
 import { pingSante, etatBase } from '../db/index.js';
 import { nombreAbonnes } from '../core/flux.js';
 import { duJour, historique } from '../domain/statistiques.js';
@@ -257,6 +257,7 @@ comptesRoutes.get('/', async (ctx) => {
 }, { role: 'GERANT' });
 
 comptesRoutes.post('/', async (ctx) => {
+  exigerConnexionRecente(ctx);
   const data = validate(ctx.body, {
     identifiant: {
       type: 'string', required: true, min: 3, max: 40, lower: true,
@@ -295,6 +296,7 @@ comptesRoutes.patch('/:id', async (ctx) => {
     actif: { type: 'bool' },
   });
   if (!Object.keys(data).length) throw badRequest(t('commun.aucuneModification'));
+  if (data.role !== undefined || data.actif !== undefined) exigerConnexionRecente(ctx);
 
   const ligne = exigerTrouve(await one('SELECT * FROM utilisateurs WHERE id = $1', [id]), t('compte.introuvable'));
   exigerTouchable(ctx, ligne);
@@ -331,6 +333,7 @@ comptesRoutes.patch('/:id', async (ctx) => {
 
 /** Reinitialisation du mot de passe d'un collegue : il devra le changer. */
 comptesRoutes.post('/:id/mot-de-passe', async (ctx) => {
+  exigerConnexionRecente(ctx);
   const id = idDe(ctx);
   const data = validate(ctx.body, { motDePasse: { type: 'string', required: true, max: 200, trim: false } });
   if (data.motDePasse.length < config.security.passwordMinLength) {
@@ -351,6 +354,7 @@ comptesRoutes.post('/:id/mot-de-passe', async (ctx) => {
 
 /** Deblocage apres plusieurs essais infructueux. */
 comptesRoutes.post('/:id/debloquer', async (ctx) => {
+  exigerConnexionRecente(ctx);
   const id = idDe(ctx);
   exigerTouchable(ctx, exigerTrouve(await one('SELECT id, role FROM utilisateurs WHERE id = $1', [id]), t('compte.introuvable')));
   await execute('UPDATE utilisateurs SET tentatives_echouees = 0, verrouille_jusqu_a = NULL WHERE id = $1', [id]);

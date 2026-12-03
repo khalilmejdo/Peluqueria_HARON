@@ -32,10 +32,13 @@ const APP_CSP = [
 /** @param {{ kind?: 'app'|'api' }} [opts] */
 export function applySecurityHeaders(res, { kind = 'app' } = {}) {
   if (kind === 'api') res.setHeader('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+  else if (kind === 'gestion') res.setHeader('Content-Security-Policy', APP_CSP.replace("frame-src ", "frame-src 'self' "));
+  else if (kind === 'apercu') res.setHeader('Content-Security-Policy',
+    "default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; frame-ancestors 'self'; form-action 'none'; base-uri 'none'");
   else res.setHeader('Content-Security-Policy', APP_CSP);
 
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Frame-Options', kind === 'apercu' ? 'SAMEORIGIN' : 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');

@@ -14,7 +14,7 @@
  * d'aller chercher « duree moyenne » en base vingt fois par minute.
  */
 import { randomBytes } from 'node:crypto';
-import { all, execute } from '../db/index.js';
+import { all, execute, transaction } from '../db/index.js';
 import { heureValide, heureEnMinutes, nomJour } from './temps.js';
 import { config } from './config.js';
 import { ValidationError } from './errors.js';
@@ -691,6 +691,39 @@ export async function lire(cle) {
  * @param {object} valeurs  { 'file.dureeMoyenneMinutes': 25, ... }
  * @param {{ tx?: object, parUtilisateurId?: string|null }} [opts]
  */
+const CLES_STYLE = Object.keys(CATALOGUE).filter((cle) =>
+  cle.startsWith('marque.') && !['marque.activite', 'marque.monogramme'].includes(cle));
+
+async function enregistrerLot(tx, aEcrire, par) {
+  const changeStyle = aEcrire.some(([cle]) => CLES_STYLE.includes(cle));
+  if (changeStyle) {
+    await tx.execute("SELECT pg_advisory_xact_lock(hashtext('haron.marque.style'))");
+    const actuel = Object.fromEntries((await tx.all(
+      'SELECT cle, valeur FROM reglages WHERE cle = ANY($1)', [CLES_STYLE],
+    )).map(({ cle, valeur }) => [cle, valeur]));
+    const precedent = Object.fromEntries(CLES_STYLE.map((cle) =>
+      [cle, actuel[cle] ?? versTexte(cle, CATALOGUE[cle].defaut)]));
+    const publie = { ...precedent };
+    for (const [cle, valeur] of aEcrire) {
+      if (CLES_STYLE.includes(cle)) publie[cle] = valeur;
+    }
+    if (CLES_STYLE.some((cle) => precedent[cle] !== publie[cle])) {
+      await tx.execute('INSERT INTO marque_versions (precedent, publie, par) VALUES ($1,$2,$3)', [precedent, publie, par]);
+      await tx.execute('DELETE FROM marque_versions WHERE id IN (SELECT id FROM marque_versions ORDER BY id DESC OFFSET 20)');
+    }
+  }
+
+  let n = 0;
+  for (const [cle, texte] of aEcrire) {
+    n += await tx.execute(
+      `INSERT INTO reglages (cle, valeur, updated_at, updated_by) VALUES ($1,$2, now(), $3)
+       ON CONFLICT (cle) DO UPDATE SET valeur = EXCLUDED.valeur, updated_at = now(), updated_by = EXCLUDED.updated_by`,
+      [cle, texte, par],
+    );
+  }
+  return n;
+}
+
 export async function enregistrer(valeurs, { tx = null, parUtilisateurId = null } = {}) {
   const erreurs = {};
   const aEcrire = [];
@@ -798,15 +831,9 @@ export async function enregistrer(valeurs, { tx = null, parUtilisateurId = null 
     }
   }
 
-  const exec = tx ? tx.execute.bind(tx) : execute;
-  let n = 0;
-  for (const [cle, texte] of aEcrire) {
-    n += await exec(
-      `INSERT INTO reglages (cle, valeur, updated_at, updated_by) VALUES ($1,$2, now(), $3)
-       ON CONFLICT (cle) DO UPDATE SET valeur = EXCLUDED.valeur, updated_at = now(), updated_by = EXCLUDED.updated_by`,
-      [cle, texte, parUtilisateurId],
-    );
-  }
+  const n = tx
+    ? await enregistrerLot(tx, aEcrire, parUtilisateurId)
+    : await transaction((client) => enregistrerLot(client, aEcrire, parUtilisateurId));
   invaliderCache();
   return n;
 }

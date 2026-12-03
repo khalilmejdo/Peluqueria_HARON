@@ -2473,3 +2473,21 @@ a.collage__cadre:hover { transform: translateY(-0.35rem); }
   .une--images .une__actions .bouton,
   .salon__actions .bouton { flex: 1 1 100%; }
 }
+
+
+.installation--vitrine:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  width: min(76rem, 100% - 2 * var(--marge));
+  max-width: none;
+  margin: 0 auto 1.5rem;
+  padding: 0.85rem clamp(0.85rem, 3vw, 1.4rem);
+  border: 1px solid var(--filet-doux);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--texte-doux);
+}
+.installation--vitrine p { flex: 1 1 100%; }

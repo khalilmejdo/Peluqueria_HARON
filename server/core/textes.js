@@ -21,6 +21,10 @@
  */
 
 export const TEXTES = {
+  'acces.reconnexionSensible': { es: 'Cierra la sesión y vuelve a entrar con tu código antes de modificar las cuentas.', fr: 'Déconnecte-toi puis reconnecte-toi avec ton code avant de modifier les comptes.' },
+  'acces.codeNecessaire': { es: 'Introduce tu código de autenticación o de recuperación.', fr: 'Saisis ton code d’authentification ou de récupération.' },
+  'acces.codeInvalide': { es: 'Código inválido o ya utilizado.', fr: 'Code invalide ou déjà utilisé.' },
+  'pwa.description': { es: 'Abre el salón desde tu pantalla de inicio.', fr: 'Retrouvez le salon depuis votre écran d’accueil.' },
   /* ---------------------------------------------------------------- */
   /*  Mots communs                                                    */
   /* ---------------------------------------------------------------- */

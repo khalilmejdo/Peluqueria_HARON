@@ -151,7 +151,7 @@ export async function handle(ctx) {
       const coquille = await coquilleGestion();
       if (coquille) {
         ctx.res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-        ctx.html(200, coquille);
+        ctx.html(200, coquille, { kind: 'gestion' });
         return;
       }
     }

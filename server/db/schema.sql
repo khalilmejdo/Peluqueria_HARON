@@ -70,6 +70,10 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS totp_secret text;
+ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS totp_dernier_pas bigint NOT NULL DEFAULT -1;
+ALTER TABLE utilisateurs ADD COLUMN IF NOT EXISTS totp_secours text[] NOT NULL DEFAULT '{}';
+
 CREATE UNIQUE INDEX IF NOT EXISTS utilisateurs_identifiant_unique ON utilisateurs (identifiant_lower);
 
 -- ---------------------------------------------------------------------
@@ -101,6 +105,17 @@ CREATE TABLE IF NOT EXISTS reglages (
   valeur      text,
   updated_at  timestamptz NOT NULL DEFAULT now(),
   updated_by  uuid REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
+-- ---------------------------------------------------------------------
+--  Historique des styles publies
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS marque_versions (
+  id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  precedent   jsonb NOT NULL,
+  publie      jsonb NOT NULL,
+  date        timestamptz NOT NULL DEFAULT now(),
+  par         uuid REFERENCES utilisateurs(id) ON DELETE SET NULL
 );
 
 -- ---------------------------------------------------------------------

@@ -56,7 +56,7 @@ const CONDITIONS = {
 };
 
 /** Ce que la purge ne touche pas. Sert a l'ecran de confirmation. */
-export const PRESERVE = ['utilisateurs', 'reglages', 'postes', 'tarifas', 'abonnements_push', 'photos', 'fidelite', 'avis'];
+export const PRESERVE = ['utilisateurs', 'reglages', 'marque_versions', 'postes', 'tarifas', 'abonnements_push', 'photos', 'fidelite', 'avis'];
 
 /**
  * Vide l'historique.

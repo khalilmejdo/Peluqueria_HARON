@@ -16,6 +16,17 @@
  */
 
 export const TEXTES = {
+  'connexion.code': { es: 'Código de autenticación o recuperación', fr: 'Code d’authentification ou de récupération' },
+  'marque.historique': { es: 'Publicaciones recientes del estilo', fr: 'Dernières publications du style' },
+  'marque.retour': { es: 'Restaurar el estilo anterior', fr: 'Rétablir le style précédent' },
+  'marque.retourConfirmer': { es: '¿Publicar el estilo anterior?', fr: 'Publier le style précédent ?' },
+  'marque.modeles': { es: 'Temas listos para usar', fr: 'Thèmes prêts à utiliser' },
+  'marque.apercu.ouvrir': { es: 'Ver la portada', fr: 'Prévisualiser l’accueil' },
+  'marque.apercu.mobile': { es: 'Móvil', fr: 'Mobile' },
+  'marque.apercu.ordinateur': { es: 'Escritorio', fr: 'Ordinateur' },
+  'pwa.installer': { fr: 'Installer l’application', es: 'Instalar la aplicación' },
+  'pwa.menu': { es: 'Abre el menú del navegador y busca Instalar aplicación o Añadir a la pantalla de inicio.', fr: 'Ouvrez le menu du navigateur et cherchez Installer l’application ou Ajouter à l’écran d’accueil.' },
+  'pwa.apple': { fr: 'Dans Safari, touchez Partager, puis Sur l’écran d’accueil et Ajouter.', es: 'En Safari, toca Compartir, Añadir a pantalla de inicio y Añadir.' },
   /* ---------------------------------------------------------------- */
   /*  Mots communs                                                    */
   /* ---------------------------------------------------------------- */

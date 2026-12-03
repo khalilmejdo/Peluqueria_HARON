@@ -504,3 +504,8 @@ input[type='radio'] { accent-color: var(--accent); }
   }
   .a-arriver { opacity: 1; transform: none; }
 }
+
+
+.installation { max-width: 34ch; }
+.installation p { margin-block: 0.55rem 0; font-size: 0.9rem; }
+.installation--gestion { margin: 0 auto 1.25rem; padding-inline: var(--marge); text-align: center; }

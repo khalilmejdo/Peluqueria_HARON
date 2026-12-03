@@ -7,10 +7,8 @@
  * d'appel sur telephone.
  */
 import './entete.js';
-import { envoyer, activerHorsLigne, bandeauHorsLigne } from './commun.js';
+import { envoyer, bandeauHorsLigne } from './commun.js';
 import { t, dureeNue } from './langue.js';
-
-activerHorsLigne();
 
 const mouvementAccepte = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

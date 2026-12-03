@@ -78,6 +78,7 @@ export function page({
     + (pied ?? piedDePage())
     + socle
     + modules
+    + (chemin === '/' ? '<script type="module" src="/js/installation.js' + v() + '"></script>' : '')
     + '\n</body>\n</html>';
 }
 

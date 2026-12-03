@@ -5,8 +5,8 @@
  * son activite, son logo, sa palette, ses lettres, ses formes. Le gerant du
  * salon ne voit pas cet onglet ; il regle sa journee, pas son identite.
  *
- * L'APERCU EST IMMEDIAT, L'ENREGISTREMENT EST UN GESTE. Chaque choix repeint
- * la petite vitrine de droite sans rien ecrire ; « Enregistrer » applique
+ * L'apercu montre les choix du formulaire via les composants de la vitrine.
+ * « Enregistrer » applique
  * tout d'un coup, puis recharge la page — la marque change tous les ecrans, y
  * compris ceux que le serveur a rendus.
  */
@@ -24,78 +24,41 @@ const POLICES = {
 };
 const RAYONS = { NETS: ['0px', '2px'], DOUX: ['8px', '14px'], ARRONDIS: ['999px', '22px'] };
 
-/** Clair ou sombre ? Luminance relative, comme le serveur. */
-function estClair(hex) {
-  const n = parseInt(String(hex).slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
-    const c = v / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4;
-}
-
 export async function vueMarque(conteneur) {
   const donnees = await api.get('/api/marque');
   const valeurs = { ...donnees.valeurs };
   const regle = (cle) => donnees.catalogue.find((r) => r.cle === cle);
   const alerte = el('p.alerte.alerte--refus', { role: 'alert', hidden: true });
 
-  /* ---------------- l'apercu ---------------- */
-
-  const apercuMonogramme = el('span.apercu__monogramme');
-  const apercuPetit = el('span.apercu__petit');
-  const apercuGrand = el('span.apercu__grand');
-  const apercuMetier = el('span.apercu__metier');
-  const apercu = el('div.apercu', { 'aria-hidden': 'true' },
-    el('div.apercu__barre', apercuMonogramme, el('span.apercu__nav', { texte: '—  —  —' })),
-    el('div.apercu__une',
-      apercuMetier,
-      apercuPetit,
-      apercuGrand,
-      el('span.apercu__filet'),
-      el('span.apercu__bouton', { texte: t('marque.apercu.bouton') }),
-      el('span.apercu__bouton.apercu__bouton--contour', { texte: t('marque.apercu.carte') })),
-    el('div.apercu__carte',
-      el('span.apercu__ligne', el('span', { texte: t('marque.apercu.prestation') }), el('span.apercu__prix', { texte: '45' }))));
-
-  function repeindre() {
-    const p = valeurs['marque.palette'] === 'PERSO'
-      ? (() => {
-        const fond = valeurs['marque.couleurFond'];
-        const clair = estClair(fond);
-        return { fond, surface: fond, texte: clair ? '#1c1a17' : '#f4f0e8', accent: valeurs['marque.couleurAccent'] };
-      })()
-      : donnees.palettes.find((x) => x.cle === valeurs['marque.palette']) || donnees.palettes[0];
-    const typo = POLICES[valeurs['marque.typographie']] || POLICES.CLASSIQUE;
-    const [rBouton, rCarte] = RAYONS[valeurs['marque.angles']] || RAYONS.NETS;
-    const poser = (nom, v) => apercu.style.setProperty(nom, v);
-    poser('--a-fond', p.fond);
-    poser('--a-surface', p.surface);
-    poser('--a-texte', p.texte);
-    poser('--a-accent', p.accent);
-    poser('--a-titre', typo.titre);
-    poser('--a-ui', typo.ui);
-    poser('--a-casse', typo.casse);
-    poser('--a-espacement', typo.espacement);
-    poser('--a-poids', typo.poids);
-    poser('--a-r-bouton', rBouton);
-    poser('--a-r-carte', rCarte);
-    const mots = String(valeurs['salon.nom'] || '').trim().split(' ').filter(Boolean);
-    apercuGrand.textContent = mots.pop() || '';
-    apercuPetit.textContent = mots.join(' ');
-    const initiales = (valeurs['marque.monogramme'] || '').trim()
-      || String(valeurs['salon.nom'] || '').split(' ').filter(Boolean).slice(-2).map((m) => m.charAt(0).toUpperCase()).join('');
-    apercuMonogramme.textContent = initiales.slice(0, 3);
-    const activite = regle('marque.activite').options.find((o) => o.valeur === valeurs['marque.activite']);
-    apercuMetier.textContent = activite ? activite.libelle : '';
+  const cadre = el('iframe.marque__cadre', {
+    title: t('marque.apercu.titre'), sandbox: 'allow-same-origin',
+  });
+  const mobile = el('button.bouton.bouton--discret', { type: 'button', texte: t('marque.apercu.mobile'), 'aria-pressed': 'false' });
+  const ordinateur = el('button.bouton.bouton--discret', { type: 'button', texte: t('marque.apercu.ordinateur'), 'aria-pressed': 'true' });
+  const apercu = el('dialog.marque__dialog', { 'aria-label': t('marque.apercu.titre') },
+    el('div.marque__outils', ordinateur, mobile,
+      el('button.bouton.bouton--discret', { type: 'button', texte: t('commun.fermer'), surClick: () => apercu.close() })),
+    cadre);
+  function modeApercu(estMobile) {
+    cadre.classList.toggle('marque__cadre--mobile', estMobile);
+    mobile.setAttribute('aria-pressed', String(estMobile));
+    ordinateur.setAttribute('aria-pressed', String(!estMobile));
   }
+  mobile.addEventListener('click', () => modeApercu(true));
+  ordinateur.addEventListener('click', () => modeApercu(false));
+  const ouvrirApercu = () => {
+    const params = new URLSearchParams(Object.entries(valeurs));
+    cadre.src = '/api/marque/apercu?' + params;
+    apercu.showModal();
+  };
+  apercu.addEventListener('close', () => cadre.removeAttribute('src'));
 
   /* ---------------- les champs ---------------- */
 
   const champTexte = (cle, { max = null } = {}) => {
     const r = regle(cle);
     const entree = el('input', { type: 'text', id: 'm-' + cle, value: valeurs[cle] ?? '', maxlength: max || r.maxLongueur || null });
-    entree.addEventListener('input', () => { valeurs[cle] = entree.value; repeindre(); });
+    entree.addEventListener('input', () => { valeurs[cle] = entree.value; });
     return el('div.champ', el('label', { for: 'm-' + cle, texte: r.libelle }), entree,
       r.aide ? el('p.champ__aide', { texte: r.aide }) : null);
   };
@@ -107,8 +70,7 @@ export async function vueMarque(conteneur) {
     select.addEventListener('change', () => {
       valeurs[cle] = select.value;
       surChangement?.(select.value);
-      repeindre();
-    });
+      });
     return el('div.champ', el('label', { for: 'm-' + cle, texte: r.libelle }), select,
       r.aide ? el('p.champ__aide', { texte: r.aide }) : null);
   };
@@ -120,7 +82,7 @@ export async function vueMarque(conteneur) {
     const peindre = () => remplacer(groupe, r.options.map((o) => {
       const carte = el('button.choix-marque__carte', {
         type: 'button', role: 'radio', 'aria-checked': valeurs[cle] === o.valeur ? 'true' : 'false',
-        surClick: () => { valeurs[cle] = o.valeur; peindre(); repeindre(); surPalette(); },
+        surClick: () => { valeurs[cle] = o.valeur; peindre(); surPalette(); },
       }, rendreCarte(o), el('span.choix-marque__nom', { texte: o.libelle.split(' — ')[0] }));
       return carte;
     }));
@@ -145,7 +107,7 @@ export async function vueMarque(conteneur) {
   const couleur = (cle) => {
     const r = regle(cle);
     const entree = el('input', { type: 'color', id: 'm-' + cle, value: valeurs[cle] });
-    entree.addEventListener('input', () => { valeurs[cle] = entree.value; repeindre(); palettes.peindre(); });
+    entree.addEventListener('input', () => { valeurs[cle] = entree.value; palettes.peindre(); });
     return el('div.champ.champ--couleur', el('label', { for: 'm-' + cle, texte: r.libelle }), entree,
       r.aide ? el('p.champ__aide', { texte: r.aide }) : null);
   };
@@ -175,6 +137,30 @@ export async function vueMarque(conteneur) {
     : o.valeur === 'FICHE'
       ? el('span.maquette.maquette--fiche', el('span.maquette__bande'), el('span.maquette__texte'), el('span.maquette__colonne'))
       : el('span.maquette', el('span.maquette__texte'))));
+
+  function appliquerStyle(style) {
+    for (const cle of ['palette', 'typographie', 'angles', 'accueil']) {
+      valeurs['marque.' + cle] = style[cle];
+    }
+    for (const groupe of [accueils, palettes, typographies, angles]) groupe.peindre();
+    surPalette();
+  }
+
+  const modeles = el('div.choix-marque', ...Object.entries(donnees.modeles).map(([cle, style]) => {
+    const palette = donnees.palettes.find((p) => p.cle === style.palette);
+    const couleurs = el('span.nuancier', { 'aria-hidden': 'true' });
+    couleurs.style.backgroundColor = palette.fond;
+    for (const couleur of [palette.surface, palette.accent, palette.texte]) {
+      const pastille = el('span.nuancier__pastille');
+      pastille.style.backgroundColor = couleur;
+      couleurs.append(pastille);
+    }
+    const libelle = regle('marque.palette').options.find((o) => o.valeur === cle)?.libelle || cle;
+    return el('button.choix-marque__carte', { type: 'button', surClick: () => {
+      appliquerStyle(style);
+      annoncer(libelle);
+    } }, couleurs, el('strong', { texte: libelle }));
+  }));
 
   /** Un nombre entier (l'indicatif du pays). */
   const champNombre = (cle) => {
@@ -249,15 +235,7 @@ export async function vueMarque(conteneur) {
       surChangement: (activite) => {
         const style = donnees.styleDeLActivite[activite];
         if (!style) return;
-        valeurs['marque.palette'] = style.palette;
-        valeurs['marque.typographie'] = style.typographie;
-        valeurs['marque.angles'] = style.angles;
-        valeurs['marque.accueil'] = style.accueil;
-        accueils.peindre();
-        palettes.peindre();
-        typographies.peindre();
-        angles.peindre();
-        surPalette();
+        appliquerStyle(style);
       },
     }),
     el('div.marque__duo', champChoix('salon.idioma'), champChoix('salon.moneda')),
@@ -265,6 +243,9 @@ export async function vueMarque(conteneur) {
     el('div.champ', el('p.etiquette', { texte: t('marque.logo.titre') }), zoneLogo)),
   el('section.carte',
     el('h2.reglages__titre', { texte: t('marque.section.style') }),
+    el('p.etiquette', { texte: t('marque.modeles') }),
+    modeles,
+    el('button.bouton.bouton--discret', { type: 'button', texte: t('marque.apercu.ouvrir'), surClick: ouvrirApercu }),
     palettes.noeud,
     couleurs,
     typographies.noeud,
@@ -273,21 +254,30 @@ export async function vueMarque(conteneur) {
   el('section.carte',
     el('h2.reglages__titre', { texte: t('marque.section.pays') }),
     el('div.marque__duo', champChoix('pays.fuseau'), champNombre('pays.indicatif'))),
+  donnees.historique.length ? el('section.carte',
+    el('h2.reglages__titre', { texte: t('marque.historique') }),
+    el('ul', ...donnees.historique.filter((v) => v.par).map((v) => el('li', {
+      texte: new Date(v.date).toLocaleString(document.documentElement.lang) + ' · ' + v.par + ' · ' + v.publie['marque.palette'],
+    }))),
+    el('button.bouton.bouton--discret', { type: 'button', texte: t('marque.retour'), surClick: async () => {
+      if (!window.confirm(t('marque.retourConfirmer'))) return;
+      try {
+        await api.post('/api/marque/restaurer-style', { id: Number(donnees.historique[0].id) });
+        window.location.reload();
+      } catch (err) {
+        alerte.textContent = err.message;
+        alerte.hidden = false;
+      }
+    } })) : null,
   alerte,
   el('div.marque__pied', enregistrer, el('p.texte-doux', { texte: t('marque.noteRechargement') })));
 
   surPalette();
-  repeindre();
 
   remplacer(conteneur,
     el('div.enveloppe.marque',
       el('header.vue__tete',
         el('h1.titre-page', { texte: t('marque.titre') }),
         el('p.texte-doux', { texte: t('marque.intro') })),
-      el('div.marque__grille',
-        formulaire,
-        el('aside.marque__apercu',
-          el('p.etiquette', { texte: t('marque.apercu.titre') }),
-          apercu,
-          el('p.champ__aide', { texte: t('marque.apercu.aide') })))));
+      formulaire, apercu));
 }

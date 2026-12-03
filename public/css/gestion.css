@@ -1546,11 +1546,6 @@ html.page-gestion {
 
 /* ------------------------------ la marque -------------------------- */
 
-.marque__grille { display: grid; gap: 1.5rem; align-items: start; }
-@media (min-width: 62rem) {
-  .marque__grille { grid-template-columns: minmax(0, 1fr) 20rem; }
-  .marque__apercu { position: sticky; top: 5.5rem; }
-}
 .marque__formulaire { display: grid; gap: 1.25rem; min-width: 0; }
 .marque__formulaire .carte { display: grid; gap: 1.2rem; margin: 0; }
 .marque__duo,
@@ -1584,29 +1579,28 @@ html.page-gestion {
 .logo-marque__image { max-height: 5rem; max-width: 14rem; object-fit: contain; padding: 0.6rem; border: 1px dashed var(--bordure); border-radius: var(--r); }
 .logo-marque__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; }
 
-/* L'apercu : une vitrine en reduction, peinte par ses propres variables. */
-.apercu {
-  overflow: hidden;
+.marque__dialog {
+  width: min(78rem, 96vw);
+  max-width: none;
+  padding: clamp(0.7rem, 2vw, 1.4rem);
   border: 1px solid var(--bordure);
   border-radius: var(--r-grand);
-  background: var(--a-fond);
-  color: var(--a-texte);
-  font-family: var(--a-ui);
-  box-shadow: var(--ombre-douce);
+  background: var(--surface);
+  color: var(--texte);
 }
-.apercu__barre { display: flex; align-items: center; justify-content: space-between; padding: 0.7rem 0.9rem; border-bottom: 1px solid color-mix(in srgb, var(--a-texte) 12%, transparent); }
-.apercu__monogramme { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--a-accent); border-radius: 50%; color: var(--a-accent); font-family: var(--a-titre); font-size: 0.8rem; }
-.apercu__nav { font-size: 0.6rem; letter-spacing: 0.3em; opacity: 0.5; }
-.apercu__une { display: grid; justify-items: center; gap: 0.35rem; padding: 1.6rem 1rem 1.4rem; text-align: center; }
-.apercu__metier { font-size: 0.5rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: var(--a-accent); }
-.apercu__petit { font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase; opacity: 0.8; min-height: 0.7rem; }
-.apercu__grand { font-family: var(--a-titre); font-size: 2.2rem; line-height: 1; font-weight: var(--a-poids); text-transform: var(--a-casse); letter-spacing: var(--a-espacement); word-break: break-word; }
-.apercu__filet { width: 3rem; height: 1px; margin: 0.6rem 0; background: var(--a-accent); }
-.apercu__bouton { padding: 0.55rem 1.1rem; border: 1px solid var(--a-accent); border-radius: var(--a-r-bouton); background: var(--a-accent); color: #111; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
-.apercu__bouton--contour { background: transparent; color: var(--a-texte); }
-.apercu__carte { margin: 0 0.9rem 0.9rem; padding: 0.8rem; border: 1px solid color-mix(in srgb, var(--a-texte) 14%, transparent); border-radius: var(--a-r-carte); background: var(--a-surface); }
-.apercu__ligne { display: flex; justify-content: space-between; font-family: var(--a-titre); font-size: 0.95rem; }
-.apercu__prix { color: var(--a-accent); }
+.marque__dialog::backdrop { background: rgb(0 0 0 / 67%); }
+.marque__outils { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
+.marque__outils button:last-child { margin-inline-start: auto; }
+.marque__outils button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-lisible); }
+.marque__cadre {
+  display: block;
+  width: 100%;
+  height: 72dvh;
+  margin-inline: auto;
+  border: 1px solid var(--bordure);
+  border-radius: var(--r);
+}
+.marque__cadre--mobile { width: min(100%, 390px); }
 
 /* ------------------------------ l'agenda --------------------------- */
 

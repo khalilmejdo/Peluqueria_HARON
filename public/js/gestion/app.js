@@ -136,6 +136,8 @@ function ecranConnexion({ message = null } = {}) {
   const identifiant = el('input', { id: 'c-identifiant', name: 'identifiant', type: 'text', autocomplete: 'username', required: true, autocapitalize: 'none', spellcheck: 'false' });
   const motDePasse = el('input', { id: 'c-motdepasse', name: 'motDePasse', type: 'password', autocomplete: 'current-password', required: true });
   const bouton = el('button.bouton.bouton--principal.bouton--geant', { type: 'submit', texte: t('connexion.entrer') });
+  const code = el('input', { id: 'c-code', name: 'code', type: 'text', autocomplete: 'one-time-code', maxlength: '32', spellcheck: 'false' });
+  const champCode = el('div.champ', { hidden: true }, el('label', { for: 'c-code', texte: t('connexion.code') }), code);
 
   const formulaire = el('form.formulaire', {
     surSubmit: async (evenement) => {
@@ -147,6 +149,7 @@ function ecranConnexion({ message = null } = {}) {
         const reponse = await api.post('/api/auth/login', {
           identifiant: identifiant.value.trim(),
           motDePasse: motDePasse.value,
+          code: champCode.hidden ? undefined : code.value,
         });
         poserCsrf(reponse.csrfToken);
         etat.utilisateur = reponse.utilisateur;
@@ -159,14 +162,25 @@ function ecranConnexion({ message = null } = {}) {
         erreur.hidden = false;
         bouton.disabled = false;
         bouton.textContent = t('connexion.entrer');
-        motDePasse.focus();
-        motDePasse.select();
+        if (['CODE_2FA_REQUIS', 'CODE_2FA_INVALIDE'].includes(err.code)) {
+          champCode.hidden = false;
+          code.required = true;
+          code.focus();
+          code.select();
+        } else {
+          champCode.hidden = true;
+          code.required = false;
+          code.value = '';
+          motDePasse.focus();
+          motDePasse.select();
+        }
       }
     },
   },
   erreur,
   el('div.champ', el('label', { for: 'c-identifiant', texte: t('connexion.identifiant') }), identifiant),
   el('div.champ', el('label', { for: 'c-motdepasse', texte: t('connexion.motDePasse') }), champMotDePasse(motDePasse)),
+  champCode,
   bouton);
 
   return el('main.enveloppe.page-etroite#principal',

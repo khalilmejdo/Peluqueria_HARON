@@ -13,16 +13,24 @@ import { newId, randomToken, hashToken, sign, timingSafeEqual } from './crypto.j
 import { config } from './config.js';
 import { all, one, execute } from '../db/index.js';
 import { log } from './logger.js';
+import { forbidden } from './errors.js';
 import { t } from './langue.js';
 
 export const SESSION_COOKIE = 'haron_session';
 
-export async function createSession(utilisateurId, { ip, userAgent } = {}) {
+export function exigerConnexionRecente(ctx) {
+  if (ctx.user.role === 'SUPERADMIN' && ctx.user.doubleFacteur
+    && Date.now() - new Date(ctx.session.createdAt).getTime() > 10 * 60000) {
+    throw forbidden(t('acces.reconnexionSensible'));
+  }
+}
+
+export async function createSession(utilisateurId, { ip, userAgent, tx } = {}) {
   const sessionId = newId();
   const token = randomToken(32);
   const csrfSecret = randomToken(32);
   const expiresAt = new Date(Date.now() + config.security.sessionAbsoluteMs);
-  await execute(
+  await (tx?.execute ?? execute)(
     `INSERT INTO sessions (id, utilisateur_id, token_hash, csrf_secret, ip, user_agent, expires_at)
      VALUES ($1,$2,$3,$4,$5,$6,$7)`,
     [sessionId, utilisateurId, hashToken(token), csrfSecret, ip ?? null, userAgent ?? null, expiresAt],
@@ -40,7 +48,7 @@ export async function loadSession(token) {
   const row = await one(
     `SELECT s.id AS session_id, s.csrf_secret, s.created_at, s.last_seen_at, s.expires_at,
             u.id AS utilisateur_id, u.identifiant, u.nom_complet, u.role, u.actif,
-            u.doit_changer_mot_de_passe, u.verrouille_jusqu_a
+            u.doit_changer_mot_de_passe, u.verrouille_jusqu_a, u.totp_secret IS NOT NULL AS double_facteur
        FROM sessions s
        JOIN utilisateurs u ON u.id = s.utilisateur_id
       WHERE s.token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > now()`,
@@ -79,6 +87,7 @@ export async function loadSession(token) {
       role: row.role,
       actif: row.actif,
       doitChangerMotDePasse: row.doit_changer_mot_de_passe,
+      doubleFacteur: row.double_facteur,
     },
   };
 }

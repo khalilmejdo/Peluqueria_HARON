@@ -347,6 +347,10 @@ siteRoutes.get('/', async (ctx) => {
       + '</div>'
     : '';
 
+  const installationPwa = '<aside class="installation installation--vitrine" data-installation hidden>'
+    + '<span>' + escapeHtml(tr('pwa.description')) + '</span>'
+    + '<button type="button" class="bouton bouton--contour"></button><p hidden role="status"></p></aside>';
+
   const corps = entete({
     sections,
     action: principale && principale.href !== '#carte' ? { href: principale.href === '#reserver' ? '/#reserver' : principale.href, texte: principale.texte } : null,
@@ -378,6 +382,7 @@ siteRoutes.get('/', async (ctx) => {
         couverture: galeriePhotos.couverture,
         lettres: theme.monogramme,
       }))
+    + installationPwa
     + reperes({
       tr,
       aujourdhui: horairesDuJour({ tr, plages: plagesDuJour(r, jourCourant), actifs: horairesActifs }),
@@ -397,6 +402,7 @@ siteRoutes.get('/', async (ctx) => {
     + sectionAvis({ tr, avis, langue: tr.langue })
     + (enImages ? sectionInvitation({ tr, action: actionFinale, telephone: avecContact ? telephone : null }) : '')
     + lieu)
+    + (enFiche ? installationPwa : '')
     // L'appel qui suit le pouce, sur telephone : seulement quand il mene
     // vraiment quelque part.
     + (principale && principale.href !== '#carte'
