@@ -121,10 +121,8 @@ export function marque({ taille = 'petit', lien = true, avecNom = true } = {}) {
  * @param {Array<{ancre:string, cle:string}>} [o.sections]  la navigation de la vitrine
  * @param {{href:string, texte:string}|null} [o.retour]
  * @param {{href:string, texte:string}|null} [o.action]  l'appel principal (reserver)
- * @param {boolean} [o.surImage]  pose sur la photo de couverture : transparent
- *   tant qu'on n'a pas defile.
  */
-export function entete({ sections = [], retour = null, action = null, surImage = false } = {}) {
+export function entete({ sections = [], retour = null, action = null } = {}) {
   const tr = traduire(langueActive());
   const liens = sections
     .map((s) => '<a class="entete__lien" href="/#' + escapeHtml(s.ancre) + '">' + escapeHtml(tr(s.cle)) + '</a>')
@@ -133,7 +131,7 @@ export function entete({ sections = [], retour = null, action = null, surImage =
     ? '<a class="bouton bouton--principal bouton--petit entete__action" href="' + escapeHtml(action.href) + '">'
       + escapeHtml(action.texte) + '</a>'
     : '';
-  return '<header class="entete' + (surImage ? ' entete--sur-image' : '') + '" data-entete>'
+  return '<header class="entete" data-entete>'
     + '<div class="entete__dedans">'
     + marque({ taille: 'petit' })
     + (liens ? '<nav class="entete__nav" aria-label="' + escapeHtml(tr('vt.nav.aria')) + '">' + liens + '</nav>' : '')

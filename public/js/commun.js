@@ -59,19 +59,20 @@ export function bandeauHorsLigne() {
   bandeau.textContent = t('commun.horsLigne');
   document.body.prepend(bandeau);
 
+  let pageEnCache = document.documentElement.dataset.horsLigne === 'true';
   let echecs = 0;
   const peindre = () => {
     // Deux echecs de suite avant de le dire : une lecture ratee arrive, et un
     // bandeau qui clignote a chaque hoquet inquiete pour rien.
-    bandeau.hidden = navigator.onLine && echecs < 2;
+    bandeau.hidden = !pageEnCache && navigator.onLine && echecs < 2;
   };
 
-  addEventListener('online', () => { echecs = 0; peindre(); });
+  addEventListener('online', () => { if (pageEnCache) location.reload(); else peindre(); });
   addEventListener('offline', peindre);
   peindre();
 
   return {
-    reussite() { echecs = 0; peindre(); },
+    reussite() { pageEnCache = false; echecs = 0; peindre(); },
     echec() { echecs += 1; peindre(); },
   };
 }

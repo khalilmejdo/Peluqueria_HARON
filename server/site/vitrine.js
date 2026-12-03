@@ -70,10 +70,8 @@ export function teteDeSection({ surtitre, titre, id, chapo = null, classe = '' }
 /**
  * LE HAUT DE LA PAGE.
  *
- * Avec une photo de couverture : elle occupe tout l'ecran, sous un voile qui
- * garde le texte lisible. Sans photo : le monogramme de la marque, en grand,
- * dans ses cercles fins — une page qui n'a pas encore de photo reste une page
- * de maison, pas un gabarit vide.
+ * La photo de couverture ou le monogramme occupe le panneau visuel.
+ * L'identite et les actions gardent leur propre fond pour rester lisibles.
  *
  * @param {object} o
  * @param {Array<{href:string, texte:string, principal?:boolean}>} o.actions
@@ -84,7 +82,7 @@ export function ouverture({ tr, nom, accroche, metier, actions, reperes = '', co
   const fond = couverture
     ? '<div class="une__fond"><img class="une__image" src="' + e(couverture.src) + '" alt=""'
       + (couverture.largeur ? ' width="' + couverture.largeur + '" height="' + couverture.hauteur + '"' : '')
-      + ' fetchpriority="high" decoding="async"></div><div class="une__voile" aria-hidden="true"></div>'
+      + ' fetchpriority="high" decoding="async"></div>'
     : '<div class="une__decor" aria-hidden="true">' + monogramme(lettres, { classe: 'une__monogramme' })
       + '<span class="une__anneau une__anneau--1"></span><span class="une__anneau une__anneau--2"></span></div>';
 
@@ -105,7 +103,6 @@ export function ouverture({ tr, nom, accroche, metier, actions, reperes = '', co
       : '')
     + (reperes ? '<ul class="une__reperes">' + reperes + '</ul>' : '')
     + '</div>'
-    + '<a class="une__defiler" href="#apres-une" aria-label="' + e(tr('mx.une.defiler')) + '"><span></span></a>'
     + '</section>';
 }
 
@@ -123,7 +120,7 @@ export function ouverture({ tr, nom, accroche, metier, actions, reperes = '', co
  * @param {Array<{src:string, legende?:string, largeur?:number, hauteur?:number}>} o.photos  trois au plus
  * @param {{ href:string, jour:string, heure:string }|null} o.prochain  la prochaine heure libre
  */
-export function ouvertureImages({ tr, nom, accroche, metier, actions, reperes = '', photos = [], lettres = '', prochain = null, atouts = [], note = '' }) {
+export function ouvertureImages({ tr, nom, accroche, metier, actions, reperes = '', photos = [], lettres = '', prochain = null, atouts = [], note = '', galerieVisible = false }) {
   const { petit, grand } = decouperNom(nom);
   const cadres = [0, 1, 2].map((i) => {
     const p = photos[i];
@@ -132,10 +129,13 @@ export function ouvertureImages({ tr, nom, accroche, metier, actions, reperes = 
       return '<span class="' + classe + ' collage__cadre--vide" aria-hidden="true">'
         + (i === 0 ? monogramme(lettres, { classe: 'collage__monogramme' }) : '') + '</span>';
     }
-    return '<a class="' + classe + '" href="#galerie" aria-label="' + e(tr('mx.une.voirGalerie')) + '">'
+    const cadre = galerieVisible
+      ? '<a class="' + classe + '" href="#galerie" aria-label="' + e(tr('mx.une.voirGalerie')) + '">'
+      : '<div class="' + classe + '">';
+    return cadre
       + '<img class="collage__image" src="' + e(p.src) + '" alt="' + e(p.legende || tr('vt.galerie.photo', { n: i + 1 })) + '"'
       + (p.largeur ? ' width="' + p.largeur + '" height="' + p.hauteur + '"' : '')
-      + (i === 0 ? ' fetchpriority="high"' : '') + ' decoding="async"></a>';
+      + (i === 0 ? ' fetchpriority="high"' : '') + ' decoding="async">' + (galerieVisible ? '</a>' : '</div>');
   }).join('');
 
   return '<section class="une une--images" aria-labelledby="titre-une">'

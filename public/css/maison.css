@@ -138,29 +138,6 @@ main { flex: 1 0 auto; }
   .entete__action { display: inline-flex; }
 }
 
-/* Pose sur la photo de couverture : transparent et clair, jusqu'au defilement. */
-.entete--sur-image {
-  position: fixed;
-  inset: 0 0 auto 0;
-  background: transparent;
-  border-bottom-color: transparent;
-  color: #fff;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-.entete--sur-image .marque__petit { color: #fff; opacity: 0.85; }
-.entete--sur-image .lien-retour { color: #fff; }
-.entete--sur-image.entete--defile,
-.entete--sur-image.entete--ouvert {
-  background: color-mix(in srgb, var(--fond) 90%, transparent);
-  border-bottom-color: var(--filet-doux);
-  color: var(--texte);
-  -webkit-backdrop-filter: saturate(1.2) blur(16px);
-  backdrop-filter: saturate(1.2) blur(16px);
-  box-shadow: var(--ombre-douce);
-}
-.entete--sur-image.entete--defile .marque__petit { color: var(--accent-lisible); opacity: 1; }
-
 /* ------------------------------------------------------------------ */
 /*  La marque                                                          */
 /* ------------------------------------------------------------------ */
@@ -212,57 +189,12 @@ main { flex: 1 0 auto; }
   isolation: isolate;
   text-align: center;
 }
-.une--photo { min-height: 100svh; color: #fff; }
-
-.une__fond { position: absolute; inset: 0; z-index: -2; }
 .une__image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.06);
-  animation: respirer 24s ease-in-out infinite alternate;
 }
-@keyframes respirer {
-  from { transform: scale(1.06); }
-  to { transform: scale(1.14) translateY(-1.5%); }
-}
-.une__voile {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgb(0 0 0 / 15%), rgb(0 0 0 / 55%) 80%),
-    linear-gradient(180deg, rgb(0 0 0 / 55%) 0%, rgb(0 0 0 / 22%) 38%, rgb(0 0 0 / 68%) 100%);
-}
-
-/* Sans photo : le monogramme en grand, et ses cercles. */
-.une__decor {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-.une__monogramme {
-  width: min(78vmin, 38rem);
-  height: min(78vmin, 38rem);
-  opacity: 0.09;
-}
-.une__anneau {
-  position: absolute;
-  border: 1px solid color-mix(in srgb, var(--accent) 16%, transparent);
-  border-radius: 50%;
-}
-.une__anneau--1 { width: min(104vmin, 52rem); height: min(104vmin, 52rem); }
-.une__anneau--2 {
-  width: min(128vmin, 64rem);
-  height: min(128vmin, 64rem);
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--accent) 10%, transparent);
-  animation: tourner 180s linear infinite;
-}
-@keyframes tourner { to { transform: rotate(360deg); } }
 
 .une__dedans { position: relative; max-width: 54rem; }
 .une__dedans > * { animation: monter 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
@@ -277,7 +209,6 @@ main { flex: 1 0 auto; }
 }
 
 .une__surtitre { margin-bottom: 1.4rem; }
-.une--photo .une__surtitre { color: color-mix(in srgb, var(--accent) 55%, #fff); }
 
 .une__titre {
   font-family: var(--police-titre);
@@ -302,7 +233,6 @@ main { flex: 1 0 auto; }
   text-wrap: balance;
 }
 .une__filet { margin-block: 1.6rem 1.3rem; }
-.une--photo .une__filet { color: color-mix(in srgb, var(--accent) 70%, #fff); }
 
 .une__accroche {
   max-width: 34ch;
@@ -313,7 +243,6 @@ main { flex: 1 0 auto; }
   line-height: 1.4;
   color: var(--texte-doux);
 }
-.une--photo .une__accroche { color: rgb(255 255 255 / 86%); }
 
 .une__actions {
   display: flex;
@@ -322,8 +251,6 @@ main { flex: 1 0 auto; }
   gap: 0.9rem;
   margin-top: 2.4rem;
 }
-.une--photo .bouton--contour { color: #fff; border-color: rgb(255 255 255 / 55%); }
-.une--photo .bouton--contour:hover { border-color: #fff; background-color: rgb(255 255 255 / 10%); color: #fff; }
 
 .une__reperes {
   display: flex;
@@ -357,27 +284,6 @@ main { flex: 1 0 auto; }
   70% { box-shadow: 0 0 0 0.55rem transparent; }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
-
-.une__defiler {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(1.4rem, 4vh, 2.4rem);
-  width: 1px;
-  height: 3.2rem;
-  background: color-mix(in srgb, currentColor 25%, transparent);
-  transform: translateX(-50%);
-  overflow: hidden;
-}
-.une__defiler span {
-  position: absolute;
-  top: -40%;
-  left: 0;
-  width: 1px;
-  height: 40%;
-  background: var(--accent);
-  animation: glisser 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-@keyframes glisser { to { top: 110%; } }
 
 /* ------------------------------------------------------------------ */
 /*  Les conges                                                         */
@@ -1402,8 +1308,8 @@ html.page-affiche body::before { display: none; }
 
 .collage {
   position: relative;
-  width: min(100%, 34rem);
-  aspect-ratio: 1 / 0.98;
+  width: min(100%, 35rem);
+  aspect-ratio: 1 / 0.88;
   margin: 0 auto;
   animation: monter 1.2s 0.2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
 }
@@ -1419,8 +1325,8 @@ html.page-affiche body::before { display: none; }
   top: 5%;
   left: 0;
   width: 57%;
-  height: 84%;
-  border-radius: var(--arche) var(--arche) var(--r-grand) var(--r-grand);
+  height: 88%;
+  border-radius: var(--r-grand) var(--arche) var(--r-grand) var(--r-grand);
 }
 .collage__cadre--2 {
   top: 0;
@@ -2366,7 +2272,6 @@ a.collage__cadre:hover { transform: translateY(-0.35rem); }
 .salon__atouts { animation-delay: 0.4s; }
 
 /* La grande photo respire, lentement. */
-.mosaique__case--1 .mosaique__image { animation: respirer 22s ease-in-out infinite alternate; }
 
 /* L'appel principal : un reflet qui passe, et une onde douce toutes les quelques secondes. */
 .bouton--principal[data-appel-principal],
@@ -2499,4 +2404,72 @@ a.collage__cadre:hover { transform: translateY(-0.35rem); }
   font-size: 0.76rem;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+
+/* Accueils du salon */
+.une:is(.une--photo, .une--monogramme) {
+  grid-template-areas: "identite" "visuel";
+  gap: clamp(1.5rem, 5vw, 5rem);
+  place-items: center stretch;
+  width: min(81rem, 100% - 2 * var(--marge));
+  min-height: 0;
+  margin-inline: auto;
+  padding: clamp(2.4rem, 6vw, 5.75rem) 0 clamp(2rem, 6vw, 4.5rem);
+  overflow: visible;
+  text-align: start;
+}
+.une:is(.une--photo, .une--monogramme) .une__dedans { grid-area: identite; min-width: 0; }
+.une:is(.une--photo, .une--monogramme) .une__titre-grand {
+  font-size: calc(clamp(2.8rem, 7.6vw, 7.2rem) * var(--titre-echelle));
+  overflow-wrap: anywhere;
+}
+.une:is(.une--photo, .une--monogramme) :is(.une__accroche, .une__filet) { margin-inline: 0; }
+.une:is(.une--photo, .une--monogramme) :is(.une__actions, .une__reperes) {
+  justify-content: flex-start;
+  margin-top: clamp(1.2rem, 3vw, 2rem);
+}
+.une__fond, .une__decor {
+  grid-area: visuel;
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border: 1px solid var(--filet-doux);
+  border-radius: var(--r-grand);
+  background: var(--surface);
+}
+.une__decor {
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--accent) 23%, var(--surface)), var(--surface) 72%);
+}
+.une__monogramme { width: 58%; height: auto; opacity: 0.75; }
+.une__anneau {
+  position: absolute;
+  width: 74%;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-radius: 50%;
+}
+.une__anneau--2 { width: 94%; border-style: dashed; }
+.une__fond .une__image { position: absolute; inset: 0; }
+
+.une--images .une__titre-grand, .salon__nom { overflow-wrap: anywhere; }
+.vitrine .pastille-etat { font-size: 0.875rem; }
+.salon__tete { border-bottom: 1px solid var(--filet-doux); margin-bottom: clamp(0.9rem, 3vw, 1.8rem); }
+.salon__nom { font-size: calc(clamp(2.45rem, 6vw, 4.8rem) * var(--titre-echelle)); }
+.salon__actions .bouton { min-height: 3rem; }
+
+@media (min-width: 48rem) {
+  .une:is(.une--photo, .une--monogramme) {
+    grid-template-areas: "identite visuel";
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  }
+  .une__fond, .une__decor { aspect-ratio: 6 / 5; }
+}
+@media (max-width: 37rem) {
+  .une:is(.une--photo, .une--monogramme) .une__actions .bouton,
+  .une--images .une__actions .bouton,
+  .salon__actions .bouton { flex: 1 1 100%; }
 }

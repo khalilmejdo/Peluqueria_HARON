@@ -334,7 +334,6 @@ siteRoutes.get('/', async (ctx) => {
       })
       + mosaique({ tr, photos: aLaUne, lettres: theme.monogramme })
       + '</div>'
-      + bandeauFermeture(prise, aujourdhui, tr)
       + '<div class="salon__dedans salon__corps" id="apres-une">'
       + '<div class="salon__principal">'
       + (avecCarte ? sectionCarte({ tr, prestations, nota: r['tarifas.nota'], avecPrix: avecTarifs, lignes: true, reserver: rdvOuvert }) : '')
@@ -351,9 +350,9 @@ siteRoutes.get('/', async (ctx) => {
   const corps = entete({
     sections,
     action: principale && principale.href !== '#carte' ? { href: principale.href === '#reserver' ? '/#reserver' : principale.href, texte: principale.texte } : null,
-    surImage: !enImages && !enFiche && Boolean(galeriePhotos.couverture),
   })
     + '<main id="principal" class="vitrine' + (enFiche ? ' salon' : '') + '">'
+    + bandeauFermeture(prise, aujourdhui, tr)
     + (enFiche ? pageFiche : (enImages
       ? ouvertureImages({
         tr,
@@ -363,6 +362,7 @@ siteRoutes.get('/', async (ctx) => {
         actions,
         reperes: pastilles,
         photos: aLaUne.slice(0, 3),
+        galerieVisible: photos.length > 0,
         lettres: theme.monogramme,
         prochain: rdvOuvert && rdv.prochains.length ? rdv.prochains[0] : null,
         atouts: engagements.slice(0, 3).map((x) => x.titre),
@@ -378,7 +378,6 @@ siteRoutes.get('/', async (ctx) => {
         couverture: galeriePhotos.couverture,
         lettres: theme.monogramme,
       }))
-    + bandeauFermeture(prise, aujourdhui, tr)
     + reperes({
       tr,
       aujourdhui: horairesDuJour({ tr, plages: plagesDuJour(r, jourCourant), actifs: horairesActifs }),

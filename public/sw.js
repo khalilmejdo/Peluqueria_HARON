@@ -25,7 +25,7 @@
  */
 
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
-const CACHE = 'salon-' + VERSION;
+const CACHE = 'salon-v2-' + VERSION;
 
 /** Ce qui ne doit jamais entrer dans un cache. */
 function jamaisEnCache(url) {
@@ -35,6 +35,12 @@ function jamaisEnCache(url) {
     // Le QR depend d'un reglage : il se recalcule, il ne se garde pas.
     || url.pathname === '/qr.svg'
     || url.pathname === '/qr.png';
+}
+
+function clePage(url) {
+  if (url.pathname === '/') return 'vitrine-hors-ligne';
+  if (/^\/ticket\/[^/]+$/.test(url.pathname)) return 'ticket-hors-ligne';
+  return null;
 }
 
 const EST_STATIQUE = /\.(css|js|woff2|woff|svg|png|jpg|jpeg|webp|avif|ico|webmanifest)$/;
@@ -109,7 +115,7 @@ self.addEventListener('install', (evenement) => {
 self.addEventListener('activate', (evenement) => {
   evenement.waitUntil((async () => {
     const noms = await caches.keys();
-    await Promise.all(noms.filter((n) => n !== CACHE).map((n) => caches.delete(n)));
+    await Promise.all(noms.filter((n) => n.startsWith('salon-') && n !== CACHE).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -131,22 +137,26 @@ self.addEventListener('fetch', (evenement) => {
     evenement.respondWith((async () => {
       try {
         const reponse = await avecDelai(requete);
-        // On ne garde que la derniere page vue, sous une cle fixe : c'est elle
-        // qu'on reservira, et elle ne doit pas s'accumuler.
-        if (reponse.ok) {
-          const cache = await caches.open(CACHE);
-          cache.put('derniere-page', reponse.clone());
+        // La vitrine et le dernier ticket ont chacun une place. Le ticket
+        // ne peut etre relu que depuis son adresse exacte.
+        const cle = clePage(url);
+        if (cle && reponse.status === 200 && !reponse.redirected) {
+          const copie = reponse.clone();
+          evenement.waitUntil(caches.open(CACHE)
+            .then((cache) => cache.put(cle, copie))
+            .catch(() => {}));
         }
         return reponse;
       } catch {
         const cache = await caches.open(CACHE);
-        const gardee = await cache.match('derniere-page');
-        if (gardee) {
-          // La page rendue est FORCEMENT perimee : le script du client le dira
-          // a l'ecran grace a cet en-tete.
+        const cle = clePage(url);
+        const gardee = cle && await cache.match(cle);
+        if (gardee && new URL(gardee.url).pathname === url.pathname) {
           const entetes = new Headers(gardee.headers);
-          entetes.set('X-Haron-Hors-Ligne', '1');
-          return new Response(await gardee.blob(), { status: 200, headers: entetes });
+          entetes.delete('Content-Encoding');
+          entetes.delete('Content-Length');
+          const html = (await gardee.text()).replace('<html ', '<html data-hors-ligne="true" ');
+          return new Response(html, { status: 200, headers: entetes });
         }
         const marque = await cache.match('page-hors-ligne');
         if (marque) return new Response(await marque.blob(), { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });

@@ -18,7 +18,10 @@ const mouvementAccepte = !window.matchMedia('(prefers-reduced-motion: reduce)').
 /*  L'attente, en direct                                               */
 /* ------------------------------------------------------------------ */
 
-const direct = document.querySelector('[data-affluence]');
+const directs = [...document.querySelectorAll('[data-affluence]')].map((bloc) => ({
+  forte: bloc.querySelector('[data-forte]'),
+  detail: bloc.querySelector('[data-detail]'),
+}));
 const court = document.querySelector('[data-affluence-court] [data-texte]');
 
 /** Change un texte en le faisant briller une fois : un chiffre qui saute sans rien dire passe inapercu. */
@@ -30,27 +33,38 @@ function poser(element, texte) {
   element.classList.add('vient-de-changer');
 }
 
-if (direct || court) {
-  const forte = direct?.querySelector('[data-forte]');
-  const detail = direct?.querySelector('[data-detail]');
-  const reseau = bandeauHorsLigne();
+const reseau = bandeauHorsLigne();
+if (directs.length || court) {
+  let enCours = false;
 
   const rafraichir = async () => {
-    if (document.visibilityState !== 'visible') return;
+    if (enCours || document.visibilityState !== 'visible') return;
+    enCours = true;
     try {
       const etat = await envoyer('/api/public/file', { methode: 'GET' });
       const libre = etat.enAttente === 0;
       const titre = libre ? t('accueil.sansAttente') : t('accueil.enFile', { n: etat.enAttente });
-      poser(forte, titre);
-      poser(detail, libre ? t('accueil.sansAttenteDetail') : t('accueil.attenteEstimee', { duree: '≈ ' + dureeNue(etat.attenteEstimeeMinutes) }));
+      const estimation = libre ? t('accueil.sansAttenteDetail')
+        : t('accueil.attenteEstimee', { duree: '≈ ' + dureeNue(etat.attenteEstimeeMinutes) });
+      for (const { forte, detail } of directs) {
+        poser(forte, titre);
+        poser(detail, estimation);
+      }
       poser(court, titre);
       reseau.reussite();
     } catch {
       reseau.echec();
+    } finally {
+      enCours = false;
     }
   };
-  const minuterie = setInterval(rafraichir, 20000);
+  let minuterie = setInterval(rafraichir, 20000);
   window.addEventListener('pagehide', () => clearInterval(minuterie));
+  window.addEventListener('pageshow', (evenement) => {
+    if (!evenement.persisted) return;
+    minuterie = setInterval(rafraichir, 20000);
+    rafraichir();
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') rafraichir();
   });
@@ -88,10 +102,12 @@ if (mouvementAccepte && 'IntersectionObserver' in window) {
 const fenetre = document.querySelector('[data-fenetre-tour]');
 if (fenetre && typeof fenetre.showModal === 'function') {
   const ouvrir = (evenement) => {
+    if (evenement.defaultPrevented || evenement.button !== 0 || evenement.metaKey
+      || evenement.ctrlKey || evenement.shiftKey || evenement.altKey) return;
     evenement.preventDefault();
     fenetre.showModal();
     document.documentElement.classList.add('sans-defilement');
-    fenetre.querySelector('input:not([type="hidden"]), button')?.focus();
+    (fenetre.querySelector('input:not([type="hidden"])') ?? fenetre.querySelector('button'))?.focus();
   };
   for (const lien of document.querySelectorAll('a[href="/join"]')) lien.addEventListener('click', ouvrir);
   fenetre.querySelector('[data-fermer-fenetre]').addEventListener('click', () => fenetre.close());
