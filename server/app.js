@@ -17,6 +17,7 @@ import { avisRoutes } from './routes/avis.js';
 import { marqueRoutes, marquePubliqueRoutes } from './routes/marque.js';
 import { rdvPublicRoutes, agendaRoutes } from './routes/rendezvous.js';
 import { siteRdvRoutes } from './site/rendezvous.js';
+import { siteContactRoutes } from './site/contact.js';
 import {
   metaRoutes, reglagesRoutes, comptesRoutes, statistiquesRoutes, serviceRoutes,
   fermeturesRoutes, postesRoutes, tarifasRoutes,
@@ -33,6 +34,7 @@ export function buildRouter() {
   router.mount('', siteRoutes);
   // La reservation d'un rendez-vous et la page de SON rendez-vous.
   router.mount('', siteRdvRoutes);
+  router.mount('', siteContactRoutes);
   // Les photos de la vitrine : publiques, mais seulement celles qui sont visibles.
   router.mount('', photosPubliquesRoutes);
   // Theme, icones et manifestes, fabriques depuis la marque.

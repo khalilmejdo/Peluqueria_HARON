@@ -27,7 +27,7 @@ const v = () => (config.version ? '?v=' + config.version : '');
  */
 export function page({
   titre, description, corps, base, classe = '', scripts = [], chemin = '/',
-  robots = 'index, follow', donnees = null, pied = null, langue = null, image = null,
+  robots = 'index, follow', donnees = null, pied = null, langue = null, image = null, manifeste = true,
 }) {
   const code = LANGUES[langue] ? langue : langueActive();
   const tr = traduire(code);
@@ -58,7 +58,7 @@ export function page({
     + '<link rel="canonical" href="' + escapeHtml(url) + '">\n'
     + '<link rel="icon" href="/favicon.svg' + q + '" type="image/svg+xml">\n'
     + '<link rel="apple-touch-icon" href="/icones/180.png' + q + '">\n'
-    + '<link rel="manifest" href="/site.webmanifest' + q + '">\n'
+    + (manifeste ? '<link rel="manifest" href="/site.webmanifest' + q + '">\n' : '')
     + '<meta property="og:type" content="website">\n'
     + '<meta property="og:site_name" content="' + escapeHtml(nomDuSalon()) + '">\n'
     + '<meta property="og:locale" content="' + escapeHtml(tr.ogLocale) + '">\n'
@@ -193,6 +193,7 @@ export function piedDePage({ horaires = null, adresse = null, telephone = null, 
     + '<div class="pied__bas">'
     + '<p>© ' + new Date().getFullYear() + ' ' + escapeHtml(nom) + '</p>'
     + '<p class="pied__credit">' + escapeHtml(tr('pied.realisePar')) + ' <a href="https://kmservices.dev" target="_blank" rel="noopener">KM Services</a></p>'
+    + '<a class="pied__acces" href="/contact">' + escapeHtml(tr('visite.lien')) + '</a>'
     + '<a class="pied__acces" href="/gestion" rel="nofollow">' + escapeHtml(tr('pied.acces')) + '</a>'
     + '</div>'
     + '</footer>';

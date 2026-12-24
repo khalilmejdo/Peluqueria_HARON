@@ -51,6 +51,8 @@ test('hors ligne, le dernier ticket reste lie a sa propre adresse', async () => 
   await naviguer('/');
   await naviguer('/ticket/A');
   await naviguer('/join');
+  await naviguer('/contact');
+  await naviguer('/fidelite/A');
   enLigne = false;
 
   assert.match(await (await naviguer('/')).text(), /data-hors-ligne="true"/);
@@ -58,5 +60,8 @@ test('hors ligne, le dernier ticket reste lie a sa propre adresse', async () => 
   assert.equal(ticket.status, 200);
   assert.match(await ticket.text(), /data-hors-ligne="true".*<p>\/ticket\/A<\/p>/);
   assert.equal((await naviguer('/ticket/B')).status, 503);
+  assert.equal((await naviguer('/contact')).status, 200);
+  assert.equal((await naviguer('/fidelite/A')).status, 200);
+  assert.equal((await naviguer('/fidelite/B')).status, 503, 'jamais la carte d un autre');
   assert.equal((await naviguer('/join')).status, 503);
 });

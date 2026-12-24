@@ -58,6 +58,9 @@ const CONDITIONS = {
 /** Ce que la purge ne touche pas. Sert a l'ecran de confirmation. */
 export const PRESERVE = ['utilisateurs', 'reglages', 'marque_versions', 'postes', 'tarifas', 'abonnements_push', 'photos', 'fidelite', 'avis'];
 
+/** Leve, pour cette transaction seulement, le verrou des journees closes. */
+export const autoriserEffacement = (tx) => tx.execute("SET LOCAL haron.purge = 'on'");
+
 /**
  * Vide l'historique.
  *
@@ -76,6 +79,7 @@ export async function purgerHistorique({ user = null } = {}) {
       throw conflict(t('purge.fileNonVide', { n: actifs.n }), { code: 'FILE_NON_VIDE' });
     }
 
+    await autoriserEffacement(tx);
     const bilan = {};
     const aujourdhui = jourLocal();
     for (const table of TABLES) {

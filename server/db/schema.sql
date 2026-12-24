@@ -511,12 +511,19 @@ LANGUAGE plpgsql AS $$
 DECLARE
   v_ouverte boolean;
 BEGIN
+  -- L'effacement volontaire de l'historique, et lui seul, leve le verrou : il
+  -- pose ce drapeau dans SA transaction (voir domain/purge.js).
+  IF TG_OP = 'DELETE' AND current_setting('haron.purge', true) = 'on' THEN
+    RETURN OLD;
+  END IF;
   SELECT ouverte INTO v_ouverte FROM journees WHERE jour = COALESCE(NEW.jour, OLD.jour);
   IF v_ouverte IS NOT NULL AND v_ouverte = FALSE THEN
     RAISE EXCEPTION 'La jornada del % está cerrada: este turno pertenece al historial y ya no se puede modificar.',
       to_char(COALESCE(NEW.jour, OLD.jour), 'DD/MM/YYYY')
       USING ERRCODE = 'HR001';
   END IF;
+  -- Sur un DELETE, NEW est nul : le rendre annulait la suppression EN SILENCE.
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END $$;
 
@@ -804,6 +811,10 @@ CREATE TABLE IF NOT EXISTS fidelite (
   derniere_at   timestamptz,
   created_at    timestamptz NOT NULL DEFAULT now()
 );
+-- Le condensat du lien /fidelite/<jeton>. Le jeton lui-meme n'est pas garde :
+-- il se recalcule depuis la cle de l'application (voir domain/fidelite.js).
+ALTER TABLE fidelite ADD COLUMN IF NOT EXISTS jeton_hash text;
+CREATE UNIQUE INDEX IF NOT EXISTS fidelite_jeton ON fidelite (jeton_hash);
 
 -- ---------------------------------------------------------------------------
 --  AVIS : un par visite, depose depuis le lien de suivi du client servi.

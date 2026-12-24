@@ -54,6 +54,12 @@ export async function vueAffiche(conteneur, { etat }) {
             }
           },
         }))),
+    el('section.carte.carte--discrete',
+      el('h2.reglages__titre', { texte: t('affiche.visite.titre') }),
+      el('p.texte-doux', { texte: t('affiche.visite.intro') }),
+      el('p.qr__adresse', { texte: base + '/contact' }),
+      el('div.qr__actions',
+        el('a.bouton.bouton--principal', { href: '/contact', target: '_blank', rel: 'noopener', texte: t('affiche.visite.ouvrir') }))),
     /*
      * L'ECRAN DU SALON. Il vit ici parce qu'il fait le meme travail que
      * l'affiche : montrer la file a la piece. Une fois ouvert sur le

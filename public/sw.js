@@ -40,6 +40,9 @@ function jamaisEnCache(url) {
 function clePage(url) {
   if (url.pathname === '/') return 'vitrine-hors-ligne';
   if (/^\/ticket\/[^/]+$/.test(url.pathname)) return 'ticket-hors-ligne';
+  // Les deux cartes qui se gardent sur l'ecran d'accueil.
+  if (url.pathname === '/contact') return 'contact-hors-ligne';
+  if (/^\/fidelite\/[^/]+$/.test(url.pathname)) return 'fidelite-hors-ligne';
   return null;
 }
 

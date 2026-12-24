@@ -27,9 +27,9 @@ function pastilles(objectif, acquis) {
 
 /**
  * La carte du client. Rien si le programme est eteint.
- * @param {{ tr:Function, carte:{acquis:number, objectif:number, restant:number, cadeaux:number, cadeau:string}|null }} o
+ * @param {{ tr:Function, jeton?:string|null, carte:{acquis:number, objectif:number, restant:number, cadeaux:number, cadeau:string}|null }} o
  */
-export function carteFidelite({ tr, carte }) {
+export function carteFidelite({ tr, carte, jeton = null }) {
   if (!carte) return '';
   const pret = carte.cadeaux > 0;
   return '<section class="carte fidelite' + (pret ? ' fidelite--pret' : '') + '" data-fidelite>'
@@ -42,6 +42,7 @@ export function carteFidelite({ tr, carte }) {
       ? ''
       : '<p class="fidelite__texte">' + e(tr('fidelite.encore', { n: carte.restant, cadeau: carte.cadeau })) + '</p>')
     + '<p class="fidelite__note">' + e(tr('fidelite.parTelephone')) + '</p>'
+    + (jeton ? '<p class="fidelite__garder"><a class="bouton bouton--contour" href="/fidelite/' + e(jeton) + '">' + icone('carte') + e(tr('fidelite.garder')) + '</a></p>' : '')
     + '</section>';
 }
 

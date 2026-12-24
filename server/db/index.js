@@ -69,6 +69,16 @@ export function getPool() {
 
 const SLOW_QUERY_MS = 1000;
 
+/**
+ * Deux clients sur le meme creneau, deux gestes croises : la base a fait son
+ * travail et l'appelant rend un 409. Ce n'est pas une panne — journalise en
+ * « error », chaque samedi charge aurait declenche une alerte pour rien.
+ *   23P01 chevauchement, 40001 serialisation, 40P01 interblocage
+ */
+const CONFLITS_ATTENDUS = new Set(['23P01', '40001', '40P01']);
+const journaliserEchec = (message, err, text) => log[CONFLITS_ATTENDUS.has(err.code) ? 'warn' : 'error'](
+  message, { error: err.message, code: err.code, sql: text.slice(0, 300).replace(/\s+/g, ' ') });
+
 export async function query(text, params = []) {
   const started = Date.now();
   try {
@@ -77,7 +87,7 @@ export async function query(text, params = []) {
     if (elapsed > SLOW_QUERY_MS) log.warn('Requete lente', { ms: elapsed, sql: text.slice(0, 160).replace(/\s+/g, ' ') });
     return result;
   } catch (err) {
-    log.error('Echec SQL', { error: err.message, code: err.code, sql: text.slice(0, 300).replace(/\s+/g, ' ') });
+    journaliserEchec('Echec SQL', err, text);
     throw err;
   }
 }
@@ -152,7 +162,7 @@ function makeTxClient(client, apresValidation = []) {
     try {
       return await client.query(text, params);
     } catch (err) {
-      log.error('Echec SQL (transaction)', { error: err.message, code: err.code, sql: text.slice(0, 300).replace(/\s+/g, ' ') });
+      journaliserEchec('Echec SQL (transaction)', err, text);
       throw err;
     }
   };

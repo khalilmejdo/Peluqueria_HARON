@@ -339,6 +339,13 @@ Dans l'ordre de fréquence :
    `--remplacer` **vide la table** avant d'écrire : c'est voulu, une fusion sur
    les noms laisserait des doublons proches (« Corte » / « Corte normal »)
    qu'on ne verrait qu'en vitrine. Aucun ticket ne référence un tarif.
+
+   Pour retirer les données de démonstration (aperçu ; ajouter `--appliquer` pour le faire,
+   toutes les options sont en tête de `scripts/nettoyer-demo.js`) :
+
+   ```bash
+   docker compose -f docker-compose.oci.yml exec app npm run nettoyer-demo -- --durees
+   ```
 6. Onglet **QR Code** → vérifiez l'adresse, **scannez-la avec un téléphone**,
    puis imprimez l'affiche.
 

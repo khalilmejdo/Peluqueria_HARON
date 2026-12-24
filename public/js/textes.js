@@ -225,6 +225,7 @@ export const TEXTES = {
   'galerie.legendeExemple': { es: 'Leyenda (opcional)', fr: 'Légende (facultative)' },
   'galerie.legendeEnregistree': { es: 'Leyenda guardada.', fr: 'Légende enregistrée.' },
   'galerie.couverture': { es: 'Portada', fr: 'Couverture' },
+  'galerie.tropPetite': { es: 'Foto pequeña ({n} px): se verá borrosa en grande.', fr: 'Petite photo ({n} px) : elle sera floue en grand.' },
   'galerie.masquee': { es: 'Oculta', fr: 'Masquée' },
   'galerie.mettreEnCouverture': { es: 'Poner de portada', fr: 'Mettre en couverture' },
   'galerie.couvertureChoisie': { es: 'Portada cambiada.', fr: 'Couverture changée.' },
@@ -813,6 +814,9 @@ export const TEXTES = {
   'affiche.action.copierAdresse': { es: 'Copiar la dirección', fr: 'Copier l’adresse' },
   'affiche.succes.adresseCopiee': { es: 'Dirección copiada.', fr: 'L’adresse a été copiée.' },
   'affiche.invite.copierAdresse': { es: 'Copia esta dirección:', fr: 'Copiez cette adresse :' },
+  'affiche.visite.titre': { es: 'Tarjeta de visita móvil', fr: 'Carte de visite mobile' },
+  'affiche.visite.intro': { es: 'Una página para compartir: llamar, escribir, llegar, reservar y guardar el contacto.', fr: 'Une page à partager : appeler, écrire, venir, réserver et enregistrer le contact.' },
+  'affiche.visite.ouvrir': { es: 'Abrir la tarjeta', fr: 'Ouvrir la carte' },
   'affiche.ecran.titre': { es: 'Pantalla del salón', fr: 'Écran du salon' },
   'affiche.ecran.intro': {
     es: 'Una pantalla o una tablet en la sala de espera: el turno en curso en grande, los siguientes debajo, y el código QR siempre visible. Se actualiza sola.',

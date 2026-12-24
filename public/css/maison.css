@@ -1799,6 +1799,19 @@ a.collage__cadre:hover { transform: translateY(-0.35rem); }
 .fidelite__texte { color: var(--texte); }
 .fidelite__note { margin-top: 0.5rem; font-size: 0.85rem; color: var(--texte-doux); }
 
+.fidelite__garder { margin-top: 1.1rem; }
+
+/* La carte de visite (/contact) et la page de la carte de fidelite. */
+.visite { text-align: center; }
+.visite__marque { display: flex; justify-content: center; }
+.visite__accroche { font-family: var(--police-titre); font-size: 1.3rem; font-style: italic; }
+.visite__infos { display: grid; gap: 0.35rem; margin-top: 1rem; color: var(--texte-doux); }
+.visite__actions { display: grid; gap: 0.7rem; margin-top: 1.5rem; }
+.visite__actions .bouton { width: 100%; }
+/* Fond blanc quelle que soit la palette : un QR clair sur sombre ne se lit pas partout. */
+.visite__qr { width: 10rem; margin: 1.8rem auto 0.7rem; padding: 0.4rem; border-radius: var(--r); background: #fff; }
+.visite__qr svg { display: block; width: 100%; height: auto; }
+
 .section--fidelite { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .fidelite-vitrine {
   max-width: 44rem;
