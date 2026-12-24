@@ -18,6 +18,8 @@ import { t } from '../langue.js';
 
 const COTE_MAX = 2000;
 const QUALITE = 0.86;
+/** En dessous, la photo est agrandie sur la vitrine, et floue. */
+const COTE_CONSEILLE = 1000;
 
 /**
  * Reduit une image a COTE_MAX sur son plus grand cote, en JPEG.
@@ -141,6 +143,9 @@ export async function vueGalerie(conteneur) {
         el('img', { src: p.src, alt: p.legende || '', loading: 'lazy', decoding: 'async' }),
         p.couverture ? el('span.galerie-admin__badge', { texte: t('galerie.couverture') }) : null,
         !p.visible ? el('span.galerie-admin__badge.galerie-admin__badge--masquee', { texte: t('galerie.masquee') }) : null),
+      p.largeur && Math.max(p.largeur, p.hauteur) < COTE_CONSEILLE
+        ? el('p.champ__aide.galerie-admin__petite', { texte: t('galerie.tropPetite', { n: Math.max(p.largeur, p.hauteur) }) })
+        : null,
       legende,
       el('div.galerie-admin__actions',
         p.couverture ? null : petit(t('galerie.mettreEnCouverture'),

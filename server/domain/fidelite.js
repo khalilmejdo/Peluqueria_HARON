@@ -21,7 +21,8 @@
  * Les seances ne comptent que PENDANT que le programme est allume : l'eteindre
  * garde les cartes telles quelles, le rallumer reprend ou elles en etaient.
  */
-import { all, one, transaction } from '../db/index.js';
+import { all, one, execute, transaction } from '../db/index.js';
+import { sign, hashToken, jetonPlausible } from '../core/crypto.js';
 import { t } from '../core/langue.js';
 import { conflict, notFound, AppError } from '../core/errors.js';
 import { lireTous } from '../core/reglages.js';
@@ -87,6 +88,34 @@ export async function cartesDuJour(jour, objectif) {
     [jour],
   );
   return new Map(lignes.map((l) => [l.id, etatDeLaCarte(l, objectif)]));
+}
+
+/**
+ * LE LIEN PERMANENT D'UNE CARTE, pour le client de ce ticket ou de ce
+ * rendez-vous. Celui du ticket meurt avec la journee ; celui-ci se garde.
+ *
+ * Le jeton est un HMAC du numero deja masque : le meme client retrouve toujours
+ * le meme lien, et la base n'en garde que le condensat. Null tant qu'aucune
+ * seance n'a ete servie : il n'y a pas encore de carte.
+ */
+export async function jetonDeCarte({ ticketId = null, rdvId = null }) {
+  const ligne = ticketId
+    ? await one('SELECT f.telephone_idx, f.jeton_hash FROM tickets t JOIN fidelite f ON f.telephone_idx = t.telephone_idx WHERE t.id = $1', [ticketId])
+    : await one('SELECT f.telephone_idx, f.jeton_hash FROM rendez_vous r JOIN fidelite f ON f.telephone_idx = r.telephone_idx WHERE r.id = $1', [rdvId]);
+  if (!ligne) return null;
+  const jeton = sign('carte-fidelite:' + ligne.telephone_idx);
+  const condensat = hashToken(jeton);
+  if (ligne.jeton_hash !== condensat) {
+    await execute('UPDATE fidelite SET jeton_hash = $2 WHERE telephone_idx = $1', [ligne.telephone_idx, condensat]);
+  }
+  return jeton;
+}
+
+/** La carte derriere un lien, ou null. */
+export async function carteParJeton(jeton, objectif) {
+  if (!jetonPlausible(jeton)) return null;
+  const ligne = await one('SELECT seances, cadeaux FROM fidelite WHERE jeton_hash = $1', [hashToken(jeton)]);
+  return ligne ? etatDeLaCarte(ligne, objectif) : null;
 }
 
 /** La carte du client d'un rendez-vous. */

@@ -21,6 +21,7 @@
     "test": "node --test \"test/unit/*.test.js\"",
     "test:integration": "node --test --test-concurrency=2 \"test/integration/*.test.js\"",
     "verify": "npm test && npm run test:integration",
+    "nettoyer-demo": "node scripts/nettoyer-demo.js",
     "tarifas": "node scripts/tarifas.js",
     "avisos:cles": "node scripts/avisos-cles.js"
   },

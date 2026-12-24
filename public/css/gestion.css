@@ -1712,6 +1712,8 @@ input.agenda__date { width: auto; flex: 0 0 auto; }
 }
 .maquette__photo:last-child { margin-top: 0.6rem; opacity: 0.7; }
 
+.galerie-admin__petite { color: var(--accent-lisible); }
+
 /* La fidelite sur la carte d'un client. */
 .fidelite-file {
   display: flex;

@@ -17,6 +17,7 @@ User-agent: *
 Allow: /$
 Allow: /join
 Disallow: /ticket/
+Disallow: /fidelite/
 Disallow: /gestion
 Disallow: /pantalla
 Disallow: /api/

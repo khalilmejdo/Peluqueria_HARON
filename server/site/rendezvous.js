@@ -37,7 +37,7 @@ import { parMoment } from '../domain/creneaux.js';
 import { page, entete, piedDePage, pageErreur } from './mise-en-page.js';
 import { filet, icone } from './ornements.js';
 import { iconeTarifa } from './icones-tarifas.js';
-import { programme as programmeFidelite, carteDuRendezVous } from '../domain/fidelite.js';
+import { programme as programmeFidelite, carteDuRendezVous, jetonDeCarte } from '../domain/fidelite.js';
 import { carteFidelite } from './fidelite.js';
 import { etatPourTicket, deposer as deposerAvis } from '../domain/avis.js';
 import { blocAvis } from './avis.js';
@@ -386,7 +386,7 @@ siteRdvRoutes.get('/rdv/:jeton', async (ctx) => {
     merci: ctx.query('avis') === 'merci',
   });
   const prog = await programmeFidelite(r);
-  const fidelite = prog ? carteFidelite({ tr, carte: { ...(await carteDuRendezVous(rdv.id, prog.objectif)), cadeau: prog.cadeau } }) : '';
+  const fidelite = prog ? carteFidelite({ tr, carte: { ...(await carteDuRendezVous(rdv.id, prog.objectif)), cadeau: prog.cadeau }, jeton: await jetonDeCarte({ rdvId: rdv.id }) }) : '';
   const lien = adressePublique(r, ctx.base) + '/rdv/' + jeton;
   const nouveau = ctx.queryBool('nouveau');
   const actif = ['CONFIRME', 'ARRIVE', 'INSTALLE'].includes(vue.statut) && !vue.passe;

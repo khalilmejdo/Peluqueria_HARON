@@ -32,7 +32,7 @@ import {
   prendreTour, ticketParJeton, chargerEtat, pourClient, pourPantalla, etatPriseDeTour, attenteNouvelArrivant,
 } from '../domain/file.js';
 import { pourVitrine as photosVitrine } from '../domain/photos.js';
-import { programme as programmeFidelite } from '../domain/fidelite.js';
+import { programme as programmeFidelite, jetonDeCarte } from '../domain/fidelite.js';
 import { carteFidelite, sectionFidelite } from './fidelite.js';
 import { etatPourTicket, deposer as deposerAvis, publies as avisPublies } from '../domain/avis.js';
 import { blocAvis, sectionAvis, noteEnLigne } from './avis.js';
@@ -878,7 +878,7 @@ siteRoutes.get('/ticket/:jeton', async (ctx) => {
       : '')
     + blocTicket(vue, tr)
     + blocAvis({ tr, action: '/ticket/' + jeton + '/avis', etat: etatAvis, merci: ctx.query('avis') === 'merci' })
-    + carteFidelite({ tr, carte: vue.fidelite })
+    + carteFidelite({ tr, carte: vue.fidelite, jeton: vue.fidelite ? await jetonDeCarte({ ticketId: ticket.id }) : null })
     + blocLien
     + (vue.actif
       ? '<section class="carte carte--discrete">'
